@@ -24,42 +24,41 @@ export class DragController {
         this._dragActor = null;
         this._dragGhost = null;
         this._highlightedView = null;
-        this._dragCapturedHandler = null;
-        this._pendingMotionId = null;
-        this._pendingReleaseId = null;
     }
 
     attach(appIcon) {
         appIcon.reactive = true;
 
-        appIcon.connect('button-press-event', (actor, event) => {
-            const [startX, startY] = event.get_coords();
+        appIcon.connectObject(
+            'button-press-event', (actor, event) => {
+                const [startX, startY] = event.get_coords();
 
-            this._cancelPending();
+                this._cancelPending();
 
-            this._pendingMotionId = global.stage.connect('motion-event', (_stage, motionEvent) => {
-                const [x, y] = motionEvent.get_coords();
-                if ((x - startX) ** 2 + (y - startY) ** 2 >= DRAG_THRESHOLD ** 2) {
-                    this._cancelPending();
-                    this._startDrag(actor);
-                }
+                global.stage.connectObject(
+                    'motion-event', (_stage, motionEvent) => {
+                        const [x, y] = motionEvent.get_coords();
+                        if ((x - startX) ** 2 + (y - startY) ** 2 >= DRAG_THRESHOLD ** 2) {
+                            this._cancelPending();
+                            this._startDrag(actor);
+                        }
+                        return Clutter.EVENT_PROPAGATE;
+                    },
+                    'button-release-event', () => {
+                        this._cancelPending();
+                        return Clutter.EVENT_PROPAGATE;
+                    },
+                    this);
+
                 return Clutter.EVENT_PROPAGATE;
-            });
-
-            this._pendingReleaseId = global.stage.connect('button-release-event', () => {
+            },
+            // A click that launches the app can consume the release before the
+            // stage listener above sees it, so also cancel from the icon itself.
+            'button-release-event', () => {
                 this._cancelPending();
                 return Clutter.EVENT_PROPAGATE;
-            });
-
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        // A click that launches the app can consume the release before the
-        // stage listener above sees it, so also cancel from the icon itself.
-        appIcon.connect('button-release-event', () => {
-            this._cancelPending();
-            return Clutter.EVENT_PROPAGATE;
-        });
+            },
+            this);
     }
 
     // Cancels a pending or running drag. Also needed when the overview closes,
@@ -83,8 +82,8 @@ export class DragController {
         });
         Main.uiGroup.add_child(this._dragGhost);
 
-        this._dragCapturedHandler = global.stage.connect('captured-event',
-            (_stage, event) => this._onEvent(event));
+        global.stage.connectObject('captured-event',
+            (_stage, event) => this._onEvent(event), this._dragGhost);
     }
 
     _onEvent(event) {
@@ -140,24 +139,14 @@ export class DragController {
     }
 
     _cancelPending() {
-        if (this._pendingMotionId) {
-            global.stage.disconnect(this._pendingMotionId);
-            this._pendingMotionId = null;
-        }
-        if (this._pendingReleaseId) {
-            global.stage.disconnect(this._pendingReleaseId);
-            this._pendingReleaseId = null;
-        }
+        global.stage.disconnectObject(this);
     }
 
     _cancelActive() {
         this._setEmptyDropTargetsActive(false);
 
-        if (this._dragCapturedHandler) {
-            global.stage.disconnect(this._dragCapturedHandler);
-            this._dragCapturedHandler = null;
-        }
         if (this._dragGhost) {
+            global.stage.disconnectObject(this._dragGhost);
             this._dragGhost.destroy();
             this._dragGhost = null;
         }

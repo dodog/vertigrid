@@ -24,8 +24,10 @@ export class AppMenuOverrides {
         this._injectionManager.clear();
         this._injectionManager = null;
 
-        for (const item of this._hideItems.values())
+        for (const item of this._hideItems.values()) {
+            item.disconnectObject(this);
             item.destroy();
+        }
         this._hideItems = null;
     }
 
@@ -59,7 +61,7 @@ export class AppMenuOverrides {
 
             if (!self._hideItems.has(this)) {
                 const item = this.addAction(_('Hide this app'), () => self._hideApp(this._app.get_id()));
-                item.connect('destroy', () => self._hideItems.delete(this));
+                item.connectObject('destroy', () => self._hideItems.delete(this), self);
                 self._hideItems.set(this, item);
             }
 

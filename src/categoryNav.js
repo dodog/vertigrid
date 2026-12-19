@@ -90,16 +90,18 @@ export class CategoryNav {
         });
 
         // Expands the whole nav; each button's own enter/leave only drives icon opacity.
-        this.actor.connect('enter-event', () => {
-            if (!this._alwaysVisible)
-                this._setCollapsed(false);
-            return Clutter.EVENT_PROPAGATE;
-        });
-        this.actor.connect('leave-event', () => {
-            if (!this._alwaysVisible)
-                this._setCollapsed(true);
-            return Clutter.EVENT_PROPAGATE;
-        });
+        this.actor.connectObject(
+            'enter-event', () => {
+                if (!this._alwaysVisible)
+                    this._setCollapsed(false);
+                return Clutter.EVENT_PROPAGATE;
+            },
+            'leave-event', () => {
+                if (!this._alwaysVisible)
+                    this._setCollapsed(true);
+                return Clutter.EVENT_PROPAGATE;
+            },
+            this.actor);
     }
 
     // Category ids from top to bottom, as last passed to build()
@@ -279,9 +281,10 @@ export class CategoryNav {
             startHeight,
             deltaHeight: targetHeight - startHeight,
             startOpacity,
-            deltaOpacity: targetOpacity - startOpacity,
-            lock: global.stage.connect('after-paint', () => this._animationFrame())
+            deltaOpacity: targetOpacity - startOpacity
         };
+
+        global.stage.connectObject('after-paint', () => this._animationFrame(), this);
     }
 
     _animationFrame() {
@@ -307,7 +310,7 @@ export class CategoryNav {
         if (!this._anim)
             return;
 
-        global.stage.disconnect(this._anim.lock);
+        global.stage.disconnectObject(this);
         this._anim = null;
     }
 }

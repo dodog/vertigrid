@@ -21,17 +21,16 @@ export class OverviewOverrides {
         this._installLayoutOverrides();
         this._installControlsOverrides();
 
-        this._settingsIds = [
-            this._settings.connect('changed::show-workspaces', () => this._relayout()),
-            this._settings.connect('changed::blur-app-grid-background', () => this._updateBlur())
-        ];
+        this._settings.connectObject(
+            'changed::show-workspaces', () => this._relayout(),
+            'changed::blur-app-grid-background', () => this._updateBlur(),
+            this);
 
         this._relayout();
     }
 
     destroy() {
-        this._settingsIds.forEach(id => this._settings.disconnect(id));
-        this._settingsIds = null;
+        this._settings.disconnectObject(this);
 
         this._injectionManager.clear();
         this._injectionManager = null;

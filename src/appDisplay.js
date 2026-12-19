@@ -154,10 +154,10 @@ export const VerticalAppDisplay = GObject.registerClass({
             () => this._updateActiveCategoryFromScroll(), this);
 
         // Clicking empty space hides the overview, like clicking the background elsewhere.
-        this.connect('button-release-event', () => {
+        this.connectObject('button-release-event', () => {
             this._overview.hide();
             return Clutter.EVENT_PROPAGATE;
-        });
+        }, this);
     }
 
     _createViewport(reactive) {
