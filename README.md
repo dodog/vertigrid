@@ -70,11 +70,16 @@
 ### VertiGrid layout with categories
 [![Vertical layout with categories](assets/vertigrid-navigation.png)](https://github.com/user-attachments/assets/1a23ba1f-9945-4168-b836-6e72542beaae)
 
+<details>
+<summary>Click to view more screenshots</summary>
+<br>
 
 ### VertiGrid with workspaces
 ![Vertical layout with workspaces](assets/vertigrid_workspaces.png)
 ### Settings
 ![Settings](assets/vertigrid-settings-v2.png)
+
+</details>
 
 
 
@@ -82,36 +87,34 @@
 
 ## 📦 Installation
 
-### 1. One-line installer (Recommended)
+### Method 1: Available on extensions.gnome.org (Recommended)
+Install **VertiGrid** from [extensions.gnome.org](https://extensions.gnome.org/extension/10530/vertigrid/)
+
+ <a href="https://extensions.gnome.org/extension/10530/vertigrid/" target="_blank"><img alt="Get it on GNOME Extensions" width="228" src="assets/get-it-on-ego.svg?sanitize=true"></img></a>
+     
+
+
+### Method 2: One-line installer
 Copy and paste the install command into terminal:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dodog/vertigrid/main/get.sh | bash
 ```
 
 
-### 2. Manual Installation
-
-1.  Clone the repository:
-
+### Method 3: Manual Installation
 ```bash
-
+# 1.  Clone the repository:
 git clone https://github.com/dodog/vertigrid.git
-```
-2.  Copy the extension to your GNOME Shell extensions directory:
 
-```bash
-
+# 2.  Copy the extension to your GNOME Shell extensions directory:
 cp -r vertigrid/src ~/.local/share/gnome-shell/extensions/vertigrid@dodog.github.com/
-```
-3. Compile schemas
-```bash
+
+# 3. Compile schemas
 glib-compile-schemas ~/.local/share/gnome-shell/extensions/vertigrid@dodog.github.com/schemas/   
-```
-3.  Log out and login in back.
+
+# 4.  Log out and login in back.
    
-4.  Enable the extension:
-  
-```bash
+# 5.  Enable the extension:
 gnome-extensions enable vertigrid@dodog.github.com
 ```
 * * *
